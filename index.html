@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GoriGo – Karteikarten Trainer</title>
+  
+<style>
+  :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
+  body{
+    margin:0;
+    color:#e5e7eb;
+    background:
+      radial-gradient(1200px 700px at 18% 12%, rgba(59,130,246,.26), transparent 62%),
+      radial-gradient(900px 600px at 78% 28%, rgba(16,185,129,.18), transparent 58%),
+      radial-gradient(900px 700px at 78% 92%, rgba(245,158,11,.16), transparent 58%),
+      #070b18;
+  }
+
+  /* Top bar */
+  header.topbar{
+    padding:18px 26px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(8,12,26,.22);
+    backdrop-filter:blur(10px);
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand-logo{
+    width:56px; height:56px; border-radius:18px;
+    box-shadow:0 14px 30px rgba(0,0,0,.35);
+  }
+  .brand-name{
+    font-weight:900;
+    font-size:38px;
+    letter-spacing:.2px;
+    text-shadow:0 16px 40px rgba(0,0,0,.45);
+  }
+  .settingsBtn{
+    display:flex; align-items:center; gap:10px;
+    padding:14px 18px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.08);
+    color:#e5e7eb;
+    font-weight:900;
+    cursor:pointer;
+    box-shadow:0 14px 28px rgba(0,0,0,.22);
+  }
+
+  /* Main layout */
+  main{
+    max-width:1280px;
+    margin:0 auto;
+    padding:22px;
+    padding-bottom:92px;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns: 520px 1fr;
+    gap:14px;
+    align-items:start;
+  }
+
+  /* Gorilla card (left) */
+  .mascotCard{border-radius:0; background:transparent; border:none; backdrop-filter:none; padding:0; display:flex; align-items:flex-end; justify-content:center;}
+  .mascotImg{width:100%; max-width:520px; height:auto; display:block; border-radius:0; opacity:.92; filter: drop-shadow(0 25px 55px rgba(0,0,0,.55));}
+
+  /* App panel (right) */
+  .panel{border-radius:28px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.10); backdrop-filter:blur(14px); padding:18px;}
+  .panelInner{
+    border-radius:22px;
+    background:rgba(17,24,39,.55);
+    border:1px solid rgba(255,255,255,.10);
+    backdrop-filter:blur(12px);
+    padding:18px;
+   position:relative; overflow:hidden;}
+
+  /* Pills */
+  .pills{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .pill{
+    font-size:13px;
+    font-weight:900;
+    padding:8px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 10px 22px rgba(0,0,0,.20);
+  }
+
+  /* Buttons */
+  .btnRow{display:flex; gap:12px; flex-wrap:wrap; margin-top:10px;}
+  button{
+    cursor:pointer;
+    padding:14px 18px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.08);
+    color:#e5e7eb;
+    font-weight:900;
+    font-size:16px;
+    box-shadow:0 14px 28px rgba(0,0,0,.22);
+  }
+  button.primary{
+    border:none;
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+  }
+  button.exam{
+    border:none;
+    background:linear-gradient(135deg,#34d399,#10b981);
+  }
+  button.weak{
+    border:none;
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    color:#0b1020;
+  }
+  button.ghost{background:rgba(255,255,255,.06);}
+  button.danger{background:#7f1d1d; border-color:#7f1d1d;}
+  button:disabled{opacity:.5; cursor:not-allowed;}
+
+  /* Notice bar */
+  .notice{
+    margin-top:14px;
+    padding:12px 14px;
+    border-radius:16px;
+    border:1px solid rgba(16,185,129,.35);
+    background:rgba(16,185,129,.10);
+    font-weight:800;
+    white-space:pre-wrap;
+  }
+
+  /* CSV hint block */
+  .csvHint{
+    margin-top:12px;
+    font-size:13px;
+    opacity:.88;
+  }
+  .csvCode{
+    display:inline-block;
+    margin-top:6px;
+    padding:6px 10px;
+    border-radius:12px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  /* Stats boxes */
+  .statsGrid{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:14px;
+  }
+  .statBox{
+    border-radius:18px;
+    background:rgba(17,24,39,.55);
+    border:1px solid rgba(255,255,255,.10);
+    padding:14px;
+    min-height:70px;
+  }
+  .statLabel{opacity:.8; font-weight:800;}
+  .statValue{margin-top:6px; font-size:26px; font-weight:900;}
+
+  /* Screens (keep app logic) */
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* Question font size (session) */
+  .q{font-size:22px; line-height:1.35; white-space:pre-wrap;}
+  #frage{font-size:34px; line-height:1.25; white-space:pre-wrap;}
+
+  /* Bottom nav */
+  .nav{
+    position:fixed; left:0; right:0; bottom:0;
+    background:rgba(10,14,30,.65);
+    border-top:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(10px);
+    padding:10px 12px;
+    display:flex; gap:10px; justify-content:center;
+  }
+  .nav button{min-width:110px;}
+
+  @media (max-width: 980px){
+    .layout{grid-template-columns:1fr; }
+    .brand-name{font-size:32px;}
+  }
+
+
+  /* Mobile mascot overlay (hidden on desktop) */
+  .mobileMascot{display:none;}
+
+  @media (max-width: 820px){
+    main{padding:16px;}
+    .layout{grid-template-columns:1fr; gap:14px;}
+    /* Hide left mascot card on mobile (mascot becomes overlay inside panel) */
+    .mascotCard{display:none;}
+
+    header.topbar{padding:14px 16px;}
+    .brand-logo{width:44px; height:44px; border-radius:14px;}
+    .brand-name{font-size:30px;}
+    .settingsBtn{padding:12px 14px; border-radius:16px;}
+
+    .panel{padding:14px;}
+    .panelInner{padding:16px; min-height:unset;}
+    .pills{gap:8px;}
+    .pill{font-size:12px; padding:7px 10px;}
+
+    /* Buttons like mockup: wrap nicely */
+    button{padding:14px 16px; font-size:16px; border-radius:18px;}
+    .btnRow{gap:10px;}
+
+    /* Stats stacked like mock */
+    .statsGrid{grid-template-columns:1fr; gap:10px; margin-top:14px;}
+    .statBox{min-height:64px;}
+    .statValue{font-size:24px;}
+
+    /* Mascot overlay bottom-right */
+    .mobileMascot{
+      display:block;
+      position:absolute;
+      right:-18px;
+      bottom:-26px;
+      width:min(320px, 70vw);
+      opacity:.92;
+      filter: drop-shadow(0 22px 48px rgba(0,0,0,.55));
+      pointer-events:none;
+    }
+
+    /* Give space so mascot doesn't cover stats too much */
+    #screenStart{padding-bottom:170px;}
+  }
+
+
+  /* --- Desktop layout like mockup: only panel, mascot inside panel --- */
+  .layout{grid-template-columns:1fr; gap:16px;}
+  .mascotCard{display:none;}
+  .panel{max-width:980px; margin:0 auto;}
+  .panelInner{position:relative; overflow:hidden; padding:22px;}
+
+  /* Mascot in panel (desktop) */
+  .panelMascot{
+    position:absolute;
+    right:24px;
+    top:165px;
+    width:150px;
+    height:auto;
+    opacity:.95;
+    filter: drop-shadow(0 18px 40px rgba(0,0,0,.55));
+    pointer-events:none;
+    display:block;
+  }
+
+  /* Slightly wider first row buttons */
+  .btnRow button{min-height:52px;}
+
+
+  /* Area selection chips */
+  .selectRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
+  .chip{
+    padding:10px 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.08);
+    cursor:pointer;
+    user-select:none;
+    font-weight:900;
+    font-size:14px;
+    box-shadow:0 12px 26px rgba(0,0,0,.18);
+  }
+  .chip.active{
+    border:none;
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+  }
+
+.label{font-size:12px; letter-spacing:.10em; opacity:.8; margin-top:10px;}
+#screenLearnSelect .q, #screenExamSetup .q{line-height:1.45;}
+#screenLearnSelect .btnRow{margin-top:14px;}
+
+.brandBtn{all:unset; display:flex; align-items:center; gap:12px; cursor:pointer;}
+.brandBtn:focus{outline:2px solid rgba(59,130,246,.6); outline-offset:4px; border-radius:16px;}
+
+
+/* === GoriGo: Affe nur auf der Startseite (dezent im Hintergrund) === */
+#screenStart { position: relative; }
+
+@media (min-width: 821px){
+  #screenStart .btnRow,
+  #screenStart .csvHint,
+  #screenStart .statsGrid {
+    max-width: 760px;
+  }
+}
+
+#screenStart::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  bottom: 40px;
+  width: 420px;
+  height: 420px;
+  background: url("./assets/gorigo_logo.png?v=1767544157") no-repeat center/contain;
+  opacity: 0.22;
+  filter: drop-shadow(0 26px 60px rgba(0,0,0,.55));
+  pointer-events: none;
+  z-index: 0;
+}
+
+#screenStart > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 820px){
+  #screenStart { padding-bottom: 170px; }
+  #screenStart::after {
+    right: -18px;
+    bottom: -26px;
+    width: min(320px, 70vw);
+    height: min(320px, 70vw);
+    opacity: 0.18;
+  }
+}
+
+
+/* === UI Polish: Abstände & Button-Rows === */
+.btnRow{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+.btnRow button{margin:0;}
+.pills{display:flex; gap:10px; flex-wrap:wrap;}
+.pill{margin:0;}
+.statsGrid{gap:12px;}
+/* Selection screens */
+.selectRow{display:flex; gap:10px; flex-wrap:wrap;}
+/* Prevent cramped stacking */
+.screen .card{padding:22px;}
+/* Bottom nav spacing */
+.navbar{gap:12px;}
+.navbar button{min-width:120px;}
+@media (max-width: 820px){
+  .btnRow{gap:10px;}
+  .screen .card{padding:18px;}
+  .navbar{gap:10px;}
+  .navbar button{min-width:0; flex:1;}
+}
+
+/* === Schwächen Badge === */
+#btnWeak{display:inline-flex; align-items:center; gap:10px; position:relative;}
+.weakBadge{
+  display:none;
+  min-width:26px;
+  height:22px;
+  padding:0 8px;
+  border-radius:999px;
+  font-weight:900;
+  font-size:12px;
+  line-height:22px;
+  text-align:center;
+  background: rgba(245, 158, 11, .95);
+  color: #081018;
+  box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.22);
+}
+#btnWeak.hasWeak{outline:2px solid rgba(245,158,11,.25);}
+
+/* Logo */
+.logoWrap{display:flex;align-items:center;gap:10px}
+.logoIcon{width:42px;height:42px;border-radius:12px}
+/* Volume */
+.volLabel{display:block;margin-top:8px;font-size:12px}
+
+/* Sound toggle */
+.muteLabel{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;opacity:.9}
+.muteLabel input{transform:scale(1.05)}
+
+/* Logo animation */
+.logoIcon{
+  animation: logoPop 0.9s ease-out 1;
+}
+@keyframes logoPop{
+  0%{transform:scale(.8);opacity:0}
+  60%{transform:scale(1.08)}
+  100%{transform:scale(1);opacity:1}
+}
+</style>
+
+</head>
+<body>
+
+
+<header class="topbar">
+  <button class="brand brandBtn" id="brandHome" type="button"><img class="brand-logo" src="./assets/gorigo_logo.png" alt="GoriGo Logo" /><div class="brand-name"><span class="logoWrap"><img src="assets/gorigo_logo.png" class="logoIcon">GoriGo</span></div></button>
+  <button class="settingsBtn" id="btnSettings" type="button">⚙️ <span>Einstellungen<br><label class="volLabel">Sound <input id="soundVolume" type="range" min="0" max="100" value="50"></label><br><label class="muteLabel"><input id="soundMute" type="checkbox"> Sound aus</label></span></button>
+</header>
+
+
+
+
+
+<main>
+  <div class="layout">
+    
+
+    <div class="panel">
+      <div class="panelInner">
+
+<section class="screen active" id="screenStart">
+  <div class="pills">
+    <span class="pill" id="todayDueTag">Heute fällig: 0</span>
+    <span class="pill" id="streakTag">Lernserie: 0 Tage</span>
+    <span class="pill" id="totalTag">Karten: 0</span>
+  </div>
+
+  <div class="btnRow">
+    <button class="primary" id="btnStartLearn">Lernen starten</button>
+    <button class="exam" id="btnStartExam">Prüfung</button>
+    <button class="weak" id="btnStartWeak">Schwächen</button>
+    <button id="btnImportCsv">CSV importieren</button>
+  </div>
+
+  <div class="btnRow">
+    <button class="ghost" id="btnResetCards">Karten zurücksetzen</button>
+    <input id="csvFile" type="file" accept=".csv,text/csv" hidden />
+  </div>
+
+  <div class="notice" id="importStatus" hidden></div>
+
+  <div class="csvHint">
+    <div><b>CSV-Format</b> (Komma oder Semikolon):</div>
+    <div class="csvCode">id;bereich;titel;frage;antwort;erklaerung</div>
+    <div style="margin-top:6px;">Bereich A–F. Beispiel: <span class="csvCode">A01-1;A;Werkstoffe;"Frage";"Antwort";"Erklärung"</span></div>
+  </div>
+
+  <div class="statsGrid">
+    <div class="statBox">
+      <div class="statLabel">✅ Gewusst</div>
+      <div class="statValue" id="sGood">0</div>
+    </div>
+    <div class="statBox">
+      <div class="statLabel">⚠️ Unsicher</div>
+      <div class="statValue" id="sMid">0</div>
+    </div>
+    <div class="statBox">
+      <div class="statLabel">❌ Nicht gewusst</div>
+      <div class="statValue" id="sBad">0</div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="screenLearnSelect">
+    <div class="card">
+      <div class="label">LERNEN</div>
+      <div class="q">Wähle, was du üben möchtest.</div>
+
+      <div class="row">
+        <button class="primary" id="btnLearnDue">Heute fällige Karten</button>
+        <button id="btnLearnMix">Zufalls-Mix</button>
+        <button id="btnLearnWeak">Schwache Karten</button>
+      </div>
+
+      <div class="label" style="margin-top:14px;">NACH BEREICH</div>
+      <div class="selectRow" id="areaChipsLearn"></div>
+
+      <div class="row">
+        <button class="ghost" id="btnBackFromLearnSelect">Zurück</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screenExamSetup">
+    <div class="card">
+      <div class="label">PRÜFUNGSSIMULATION</div>
+      <div class="q">Stelle deine Prüfung ein.</div>
+
+      <div class="twoCols">
+        <div>
+          <div class="label">Anzahl Karten</div>
+          <select id="examCount">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30" selected>30</option>
+            <option value="40">40</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+        <div>
+          <div class="label">Zeitlimit (Minuten)</div>
+          <select id="examMinutes">
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="60" selected>60</option>
+            <option value="90">90</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="label" style="margin-top:14px;">BEREICHE (A–F)</div>
+      <div class="selectRow" id="areaChipsExam"></div>
+
+      <div class="row">
+        <button class="primary" id="btnExamStart">Prüfung starten</button>
+        <button class="ghost" id="btnBackFromExamSetup">Zurück</button>
+      </div>
+
+      <div class="footer">In der Prüfung wird keine Erklärung angezeigt – nur Frage/Antwort.</div>
+    </div>
+  </section>
+
+  <section class="screen" id="screenSession">
+    <div class="card">
+      <div class="meta">
+        <span class="tag" id="metaMode">Modus: -</span>
+        <span class="tag" id="metaBereich">Bereich: -</span>
+        <span class="tag" id="metaTitel">Thema: -</span>
+        <span class="tag" id="metaCounter">0/0</span>
+        <span class="tag" id="metaTimer" hidden>⏱ 00:00</span>
+      </div>
+
+      <div class="label">FRAGE</div>
+      <div class="q" id="frage">—</div>
+
+      <div class="row">
+        <button class="primary" id="showAnswerBtn">Antwort anzeigen</button>
+        <button class="ghost" id="skipBtn">Überspringen</button>
+        <button class="danger" id="endSessionBtn">Beenden</button>
+      </div>
+
+      <div class="a" id="answerBox" hidden>
+        <div class="label">ANTWORT</div>
+        <div id="antwort">—</div>
+
+        <div class="label" id="labelExplain" style="margin-top:12px;">ERKLÄRUNG</div>
+        <div id="erklaerung">—</div>
+
+        <div class="label" style="margin-top:12px;">Wie gut wusstest du das?</div>
+        <div class="row">
+          <button id="rateBad">❌ Nicht gewusst</button>
+          <button id="rateMid">⚠️ Unsicher</button>
+          <button id="rateGood">✅ Gewusst</button>
+        </div>
+      </div>
+
+      <div class="footer" id="hint"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screenExamResult">
+    <div class="card">
+      <div class="label">PRÜFUNG ABGESCHLOSSEN</div>
+      <div class="q" id="examResultTitle">—</div>
+
+      <div class="stats" style="margin-top:14px;">
+        <div class="stat"><div class="k">✅ Gewusst</div><div class="v" id="examGood">0</div></div>
+        <div class="stat"><div class="k">⚠️ Unsicher</div><div class="v" id="examMid">0</div></div>
+        <div class="stat"><div class="k">❌ Nicht gewusst</div><div class="v" id="examBad">0</div></div>
+      </div>
+
+      <div class="row">
+        <button class="primary" id="btnExamAgain">Neue Prüfung</button>
+        <button id="btnGoLearnWeak">Schwächen lernen</button>
+        <button class="ghost" id="btnBackHome">Zur Startseite</button>
+      </div>
+
+      <div class="footer" id="examFooter"></div>
+    </div>
+  </section>
+
+    </div>
+  </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+<div class="nav">
+  <button id="navStart" class="primary">Start</button>
+  <button id="navLearn">Lernen</button>
+  <button id="navExam">Prüfung</button>
+</div>
+
+<script>
+(async ()=>{
+const DEFAULT_CARDS = [
+  {id:"A01-1", bereich:"A", titel:"Werkstoffe", frage:"Was ist ein Werkstoff?", antwort:"Ein Stoff, der zur Herstellung von Bauteilen, Werkzeugen oder Konstruktionen verwendet wird.", erklaerung:"Werkstoffe werden nach Eigenschaften ausgewählt."},
+  {id:"A03-1", bereich:"A", titel:"Eisenwerkstoffe", frage:"Unterschied Stahl und Gusseisen?", antwort:"Stahl < 2,06% C, Gusseisen > 2,06% C.", erklaerung:"Kohlenstoff beeinflusst Härte und Gießbarkeit."},
+  {id:"B01-1", bereich:"B", titel:"Grundlagen", frage:"Was ist eine technische Zeichnung?", antwort:"Eine normgerechte Darstellung eines Bauteils.", erklaerung:"Grundlage für Fertigung und Montage."},
+];
+
+const CARDS_KEY = "offline_cards_v1";
+const PROG_KEY  = "offline_progress_v1";
+const DAY = 24 * 60 * 60 * 1000;
+
+const el = (id) => document.getElementById(id);
+const areasAll = () => ["A","B","C","D","E","F"];
+
+function loadCards(){
+  try{
+    const raw = localStorage.getItem(CARDS_KEY);
+    if(!raw) return DEFAULT_CARDS.slice();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) && arr.length ? arr : DEFAULT_CARDS.slice();
+  }catch{
+    return DEFAULT_CARDS.slice();
+  }
+}
+function saveCards(cards){ localStorage.setItem(CARDS_KEY, JSON.stringify(cards)); }
+function resetCards(){ localStorage.removeItem(CARDS_KEY); CARDS = DEFAULT_CARDS.slice(); }
+
+function loadProgress(){
+  try{ return JSON.parse(localStorage.getItem(PROG_KEY) || "{}"); }catch{ return {}; }
+}
+function saveProgress(p){ localStorage.setItem(PROG_KEY, JSON.stringify(p)); }
+function nowMs(){ return Date.now(); }
+function dueMsFor(rating){
+  if(rating==="bad") return nowMs()+1;
+  if(rating==="mid") return nowMs()+1*DAY;
+  return nowMs()+5*DAY;
+}
+
+let CARDS = loadCards();
+let progress = loadProgress();
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function getDueCards(filterAreas=null){
+  return CARDS.filter(c=>{
+    if(filterAreas && !filterAreas.has(c.bereich)) return false;
+    const st = progress[c.id];
+    return (!st || !st.dueAt || st.dueAt <= nowMs());
+  });
+}
+function getWeakCards(filterAreas=null){
+  return CARDS.filter(c=>{
+    if(filterAreas && !filterAreas.has(c.bereich)) return false;
+    const st = progress[c.id];
+    return st?.lastRating==="bad" || st?.lastRating==="mid";
+  });
+}
+
+function computeStreakDays(){
+  const dates = new Set();
+  for(const id of Object.keys(progress)){
+    const t = progress[id]?.updatedAt;
+    if(!t) continue;
+    const d = new Date(t);
+    const key = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    dates.add(key);
+  }
+  if(!dates.size) return 0;
+  let streak=0;
+  let d=new Date();
+  while(true){
+    const key = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    if(!dates.has(key)) break;
+    streak++;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function recalcStats(){
+  let good=0, mid=0, bad=0;
+  for(const id of Object.keys(progress)){
+    const r = progress[id]?.lastRating;
+    if(r==="good") good++;
+    else if(r==="mid") mid++;
+    else if(r==="bad") bad++;
+  }
+  el("sGood").textContent = good;
+  el("sMid").textContent = mid;
+  el("sBad").textContent = bad;
+}
+
+function refreshStartStats(){
+  el("todayDueTag").textContent = `Heute fällig: ${getDueCards(null).length}`;
+  el("streakTag").textContent = `Lernserie: ${computeStreakDays()} Tage`;
+  el("totalTag").textContent = `Karten: ${CARDS.length}`;
+}
+
+function showImportStatus(msg, ok=true){
+  const box = el("importStatus");
+  box.hidden = false;
+  box.textContent = msg;
+  box.style.borderColor = ok ? "rgba(34,197,94,.4)" : "rgba(239,68,68,.5)";
+  box.style.background = ok ? "rgba(34,197,94,.08)" : "rgba(239,68,68,.08)";
+}
+
+function detectDelimiter(firstLine){
+  const candidates = [",",";","\t"];
+  let best=";";
+  let bestCount=-1;
+  for(const d of candidates){
+    const count = (firstLine.match(new RegExp(`\\${d}`,"g"))||[]).length;
+    if(count>bestCount){ bestCount=count; best=d; }
+  }
+  return bestCount<=0 ? ";" : best;
+}
+function parseCsv(text){
+  if(text && text.charCodeAt(0)===0xFEFF) text = text.slice(1);
+  const firstLine = (text.split(/\r?\n/)[0] || "");
+  const DELIM = detectDelimiter(firstLine);
+
+  const rows=[];
+  let row=[], field="", inQuotes=false;
+
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(inQuotes){
+      if(ch === '"'){
+        const next = text[i+1];
+        if(next === '"'){ field+='"'; i++; }
+        else inQuotes=false;
+      }else field+=ch;
+    }else{
+      if(ch === '"') inQuotes=true;
+      else if(ch === DELIM){ row.push(field); field=""; }
+      else if(ch === "\n"){ row.push(field); rows.push(row); row=[]; field=""; }
+      else if(ch === "\r"){ }
+      else field+=ch;
+    }
+  }
+  row.push(field); rows.push(row);
+  while(rows.length && rows[rows.length-1].every(v=>String(v??"").trim()==="")) rows.pop();
+  return rows;
+}
+
+function normalizeHeader(h){
+  return String(h||"").trim().toLowerCase().replace(/\s+/g,"")
+    .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
+}
+
+async function importCsvFile(file){
+  const text = await file.text();
+  const rows = parseCsv(text);
+  if(rows.length < 2) throw new Error("CSV hat zu wenig Zeilen (Header + Daten nötig).");
+
+  const header = rows[0].map(normalizeHeader);
+  const idx = (name)=> header.indexOf(normalizeHeader(name));
+  const getCell = (cols, name)=>{
+    const i = idx(name);
+    return i===-1 ? "" : (cols[i] ?? "");
+  };
+
+  const hasId = idx("id") !== -1 || idx("code") !== -1;
+  const hasTitel = idx("titel") !== -1 || idx("deck") !== -1;
+  if(!hasId) throw new Error('Spalte fehlt: "id" (oder "code")');
+  if(idx("bereich") === -1) throw new Error('Spalte fehlt: "bereich"');
+  if(!hasTitel) throw new Error('Spalte fehlt: "titel" (oder "deck")');
+  if(idx("frage") === -1) throw new Error('Spalte fehlt: "frage"');
+  if(idx("antwort") === -1) throw new Error('Spalte fehlt: "antwort"');
+
+  const cards=[];
+  const seen=new Set();
+
+  for(let r=1;r<rows.length;r++){
+    const cols = rows[r];
+    const id = String(getCell(cols,"id") || getCell(cols,"code")).trim();
+    const bereich = String(getCell(cols,"bereich")).trim().toUpperCase();
+    const titel = String(getCell(cols,"titel") || getCell(cols,"deck")).trim();
+    const frage = String(getCell(cols,"frage")).trim();
+    const antwort = String(getCell(cols,"antwort")).trim();
+    const erklaerung = String(getCell(cols,"erklaerung")).trim();
+
+    if(!id || !frage) continue;
+    if(!areasAll().includes(bereich)) continue;
+    if(seen.has(id)) continue;
+    seen.add(id);
+
+    cards.push({id, bereich, titel, frage, antwort, erklaerung});
+  }
+
+  if(cards.length===0) throw new Error("Keine gültigen Karten gefunden. Prüfe Bereich (A–F) und Pflichtspalten.");
+  saveCards(cards);
+  CARDS = cards;
+
+  for(const pid of Object.keys(progress)) if(!seen.has(pid)) delete progress[pid];
+  saveProgress(progress);
+
+  return cards.length;
+}
+
+
+async function autoLoadBundledQuestionsIfEmpty(){
+  try{
+    const has = localStorage.getItem(CARDS_KEY);
+    if(has) return; // already have cards saved
+    const res = await fetch("./fragen.csv", { cache: "no-store" });
+    if(!res.ok) return;
+    const text = await res.text();
+    const blob = new Blob([text], { type: "text/csv" });
+    const file = new File([blob], "fragen.csv", { type: "text/csv" });
+    const n = await importCsvFile(file);
+    showImportStatus(`✅ Fragen automatisch geladen: ${n} Karten.`, true);
+  }catch(e){
+    // ignore; user can still import manually
+  }
+}
+
+const screens = ["screenStart","screenLearnSelect","screenExamSetup","screenSession","screenExamResult"];
+function showScreen(id){
+  for(const s of screens) el(s).classList.remove("active");
+  el(id).classList.add("active");
+
+  el("navStart").classList.remove("primary");
+  el("navLearn").classList.remove("primary");
+  el("navExam").classList.remove("primary");
+
+  if(id==="screenStart") el("navStart").classList.add("primary");
+  else if(id==="screenLearnSelect" || (id==="screenSession" && session.mode==="learn")) el("navLearn").classList.add("primary");
+  else if(id==="screenExamSetup" || (id==="screenSession" && session.mode==="exam") || id==="screenExamResult") el("navExam").classList.add("primary");
+}
+
+function renderAreaChips(containerId, selectedSet){
+  const box = el(containerId);
+  box.innerHTML="";
+  for(const a of areasAll()){
+    const chip = document.createElement("div");
+    chip.className = "chip" + (selectedSet.has(a) ? " active" : "");
+    chip.textContent = a;
+    chip.addEventListener("click", ()=>{
+      if(selectedSet.has(a)) selectedSet.delete(a);
+      else selectedSet.add(a);
+      if(selectedSet.size===0) selectedSet.add(a);
+      renderAreaChips(containerId, selectedSet);
+    });
+    box.appendChild(chip);
+  }
+}
+
+const session = {
+  mode:null,
+  queue:[],
+  index:0,
+  exam:{ totalMs:0, endAt:0, timerId:null, stats:{good:0,mid:0,bad:0}, areas:new Set(areasAll()) }
+};
+
+function setSessionMeta(card){
+  el("metaMode").textContent = `Modus: ${session.mode==="exam" ? "Prüfung" : "Lernen"}`;
+  el("metaBereich").textContent = `Bereich: ${card?.bereich ?? "-"}`;
+  el("metaTitel").textContent = `Thema: ${card?.titel ?? "-"}`;
+  el("metaCounter").textContent = `${session.index+1}/${session.queue.length}`;
+}
+function resetCardUI(){
+  el("answerBox").hidden = true;
+  el("showAnswerBtn").disabled = false;
+  el("skipBtn").disabled = false;
+}
+function renderCurrentCard(){
+  if(session.queue.length===0){
+    el("frage").textContent = "Keine Karten für diese Auswahl verfügbar 🎉";
+    el("antwort").textContent = "—";
+    el("erklaerung").textContent = "—";
+    el("hint").textContent = "Tipp: Importiere Karten per CSV.";
+    setSessionMeta(null);
+    el("showAnswerBtn").disabled = true;
+    el("skipBtn").disabled = true;
+    el("answerBox").hidden = true;
+    return;
+  }
+  if(session.index>=session.queue.length){
+    if(session.mode==="exam") return endExam();
+    session.index=0;
+    session.queue=shuffle(session.queue);
+  }
+  const c = session.queue[session.index];
+  setSessionMeta(c);
+  el("frage").textContent = c.frage;
+  el("antwort").textContent = c.antwort || "—";
+
+  const isExam = session.mode==="exam";
+  el("labelExplain").style.display = isExam ? "none" : "block";
+  el("erklaerung").style.display = isExam ? "none" : "block";
+  el("erklaerung").textContent = isExam ? "" : (c.erklaerung || "—");
+
+  resetCardUI();
+  el("hint").textContent = `Karte ID: ${c.id}`;
+}
+
+function nextCard(){ session.index++; renderCurrentCard(); }
+function rateCard(rating){
+  const c = session.queue[session.index];
+  if(!c) return;
+  progress[c.id] = { lastRating: rating, dueAt: dueMsFor(rating), updatedAt: nowMs() };
+  saveProgress(progress);
+  recalcStats();
+  refreshStartStats();
+
+  if(session.mode==="exam"){
+    if(rating==="good") session.exam.stats.good++;
+    else if(rating==="mid") session.exam.stats.mid++;
+    else session.exam.stats.bad++;
+  }
+  nextCard();
+}
+
+function startLearningDue(selectedAreas){
+  session.mode="learn";
+  session.queue = shuffle(getDueCards(selectedAreas));
+  session.index=0;
+  stopExamTimer();
+  el("metaTimer").hidden = true;
+  showScreen("screenSession");
+  renderCurrentCard();
+}
+function startLearningMix(selectedAreas){
+  session.mode="learn";
+  const pool = CARDS.filter(c=> !selectedAreas || selectedAreas.has(c.bereich));
+  session.queue = shuffle(pool).slice(0, Math.min(30, pool.length));
+  session.index=0;
+  stopExamTimer();
+  el("metaTimer").hidden = true;
+  showScreen("screenSession");
+  renderCurrentCard();
+}
+function startLearningWeak(selectedAreas){
+  session.mode="learn";
+  session.queue = shuffle(getWeakCards(selectedAreas));
+  session.index=0;
+  stopExamTimer();
+  el("metaTimer").hidden = true;
+  showScreen("screenSession");
+  renderCurrentCard();
+}
+
+function formatMMSS(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  const mm = String(Math.floor(s/60)).padStart(2,"0");
+  const ss = String(s%60).padStart(2,"0");
+  return `${mm}:${ss}`;
+}
+function startExam(count, minutes, selectedAreas){
+  session.mode="exam";
+  session.exam.areas = new Set(selectedAreas);
+  session.exam.stats = {good:0, mid:0, bad:0};
+  const pool = CARDS.filter(c=> session.exam.areas.has(c.bereich));
+  session.queue = shuffle(pool).slice(0, Math.min(count, pool.length));
+  session.index=0;
+  session.exam.endAt = nowMs() + minutes*60*1000;
+  startExamTimer();
+  el("metaTimer").hidden = false;
+  showScreen("screenSession");
+  renderCurrentCard();
+}
+function startExamTimer(){
+  stopExamTimer();
+  tickExamTimer();
+  session.exam.timerId = setInterval(tickExamTimer, 250);
+}
+function stopExamTimer(){
+  if(session.exam.timerId) clearInterval(session.exam.timerId);
+  session.exam.timerId=null;
+}
+function tickExamTimer(){
+  if(session.mode!=="exam") return;
+  const left = session.exam.endAt - nowMs();
+  el("metaTimer").textContent = `⏱ ${formatMMSS(left)}`;
+  if(left<=0) endExam(true);
+}
+function endExam(timeUp=false){
+  stopExamTimer();
+  const {good, mid, bad} = session.exam.stats;
+  const totalRated = good+mid+bad;
+  const total = session.queue.length;
+
+  el("examGood").textContent = good;
+  el("examMid").textContent = mid;
+  el("examBad").textContent = bad;
+
+  const score = totalRated ? Math.round((good/totalRated)*100) : 0;
+  let status = "🔴 Noch nicht prüfungsreif";
+  if(score>=80) status="🟢 Prüfungsreif";
+  else if(score>=60) status="🟡 Fast prüfungsreif";
+
+  el("examResultTitle").textContent = (timeUp ? "Zeit abgelaufen ⏱️" : "Prüfung beendet") + ` — Score: ${score}% — ${status}`;
+  el("examFooter").textContent = `Bewertet: ${totalRated}/${total} Karten. Bereiche: ${[...session.exam.areas].join(", ")}.`;
+  showScreen("screenExamResult");
+}
+
+const learnAreasSelected = new Set(areasAll());
+const examAreasSelected  = new Set(areasAll());
+renderAreaChips("areaChipsLearn", learnAreasSelected);
+renderAreaChips("areaChipsExam", examAreasSelected);
+
+el("navStart").addEventListener("click", ()=>showScreen("screenStart"));
+el("brandHome")?.addEventListener("click", ()=>showScreen("screenStart"));
+
+el("navLearn").addEventListener("click", ()=>showScreen("screenLearnSelect"));
+el("navExam").addEventListener("click", ()=>showScreen("screenExamSetup"));
+
+el("btnStartLearn").addEventListener("click", ()=>showScreen("screenLearnSelect"));
+el("btnStartExam").addEventListener("click", ()=>showScreen("screenExamSetup"));
+el("btnStartWeak").addEventListener("click", ()=>startLearningWeak(learnAreasSelected));
+
+el("btnBackFromLearnSelect").addEventListener("click", ()=>showScreen("screenStart"));
+el("btnBackFromExamSetup").addEventListener("click", ()=>showScreen("screenStart"));
+
+el("btnLearnDue").addEventListener("click", ()=>startLearningDue(learnAreasSelected));
+el("btnLearnMix").addEventListener("click", ()=>startLearningMix(learnAreasSelected));
+el("btnLearnWeak").addEventListener("click", ()=>startLearningWeak(learnAreasSelected));
+
+el("btnExamStart").addEventListener("click", ()=>{
+  const count = parseInt(el("examCount").value,10);
+  const minutes = parseInt(el("examMinutes").value,10);
+  startExam(count, minutes, examAreasSelected);
+});
+
+el("btnExamAgain").addEventListener("click", ()=>showScreen("screenExamSetup"));
+el("btnGoLearnWeak").addEventListener("click", ()=>startLearningWeak(learnAreasSelected));
+el("btnBackHome").addEventListener("click", ()=>showScreen("screenStart"));
+
+el("showAnswerBtn").addEventListener("click", ()=>{
+  el("answerBox").hidden = false;
+  el("showAnswerBtn").disabled = true;
+});
+el("skipBtn").addEventListener("click", ()=>nextCard());
+el("endSessionBtn").addEventListener("click", ()=>{
+  if(session.mode==="exam") return endExam(false);
+  showScreen("screenStart");
+});
+
+el("rateBad").addEventListener("click", ()=>rateCard("bad"));
+el("rateMid").addEventListener("click", ()=>rateCard("mid"));
+el("rateGood").addEventListener("click", ()=>rateCard("good"));
+
+el("btnImportCsv").addEventListener("click", ()=>el("csvFile").click());
+el("csvFile").addEventListener("change", async (e)=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  try{
+    const n = await importCsvFile(file);
+    showImportStatus(`✅ Import erfolgreich: ${n} Karten geladen.`, true);
+    recalcStats(); refreshStartStats();
+  }catch(err){
+    showImportStatus(`❌ Import fehlgeschlagen: ${err.message}`, false);
+  }finally{
+    e.target.value = "";
+  }
+});
+
+el("btnResetCards").addEventListener("click", ()=>{
+  resetCards();
+  showImportStatus("↩️ Karten wurden auf Standard zurückgesetzt.", true);
+  refreshStartStats();
+});
+
+await autoLoadBundledQuestionsIfEmpty();
+recalcStats();
+refreshStartStats();
+showScreen("screenStart");
+})();
+
+
+// === Schwächen Badge ===
+function updateWeakBadge(){
+  try{
+    // cards array should exist globally
+    const weakCount = (window.cards||[]).filter(c => c.status==="wrong" || c.status==="unsure").length;
+    const badge = document.getElementById("weakBadge");
+    const btn = document.getElementById("btnWeak");
+    if(!badge || !btn) return;
+    if(weakCount > 0){
+      badge.style.display = "inline-flex";
+      badge.textContent = String(weakCount);
+      btn.classList.add("hasWeak");
+    }else{
+      badge.style.display = "none";
+      badge.textContent = "0";
+      btn.classList.remove("hasWeak");
+    }
+  }catch(e){}
+}
+
+window.addEventListener('load', ()=>setTimeout(updateWeakBadge,0));
+
+
+
+// === Sound (WebAudio, offline, ohne Dateien) ===
+let soundVolume = 0.5;
+let soundMuted = false;
+
+let _ac = null;
+function audioCtx(){
+  if(!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+  return _ac;
+}
+async function ensureAudioStarted(){
+  try{
+    const ac = audioCtx();
+    if(ac.state === "suspended") await ac.resume();
+  }catch(e){}
+}
+
+function playTone({freq=440, dur=0.06, type="sine", gain=0.25, sweep=null}){
+  if(soundMuted || soundVolume <= 0) return;
+  const ac = audioCtx();
+  const t0 = ac.currentTime;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  if(sweep){
+    o.frequency.exponentialRampToValueAtTime(sweep, t0 + dur);
+  }
+  const vol = Math.max(0, Math.min(1, soundVolume)) * gain;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+  o.connect(g);
+  g.connect(ac.destination);
+  o.start(t0);
+  o.stop(t0 + dur + 0.02);
+}
+
+function playSfx(kind){
+  // unterschiedliche, kurze UI-Sounds
+  switch(kind){
+    case "click":    playTone({freq:520, dur:0.05, type:"triangle", gain:0.22}); break;
+    case "hover":    playTone({freq:700, dur:0.03, type:"sine", gain:0.12}); break;
+    case "nav":      playTone({freq:460, dur:0.05, type:"triangle", gain:0.18}); break;
+    case "reveal":   playTone({freq:600, dur:0.06, type:"sine", gain:0.18, sweep:840}); break;
+    case "correct":  playTone({freq:660, dur:0.06, type:"sine", gain:0.22}); playTone({freq:880, dur:0.07, type:"sine", gain:0.18}); break;
+    case "wrong":    playTone({freq:220, dur:0.09, type:"square", gain:0.16}); break;
+    case "warn":     playTone({freq:320, dur:0.06, type:"square", gain:0.12}); playTone({freq:280, dur:0.06, type:"square", gain:0.10}); break;
+    case "finish":   playTone({freq:520, dur:0.06, type:"triangle", gain:0.18}); playTone({freq:780, dur:0.08, type:"triangle", gain:0.16}); break;
+    default:         playTone({freq:520, dur:0.05, type:"triangle", gain:0.20}); break;
+  }
+}
+
+function loadSoundSettings(){
+  const v = localStorage.getItem('soundVolume');
+  const m = localStorage.getItem('soundMuted');
+  if(v !== null) soundVolume = Math.max(0, Math.min(1, parseFloat(v)));
+  if(m !== null) soundMuted = (m === "true");
+  const r = document.getElementById('soundVolume');
+  if(r) r.value = Math.round(soundVolume * 100);
+  const c = document.getElementById('soundMute');
+  if(c) c.checked = !!soundMuted;
+}
+
+document.addEventListener('input', (e)=>{
+  if(e.target && e.target.id === 'soundVolume'){
+    soundVolume = (parseFloat(e.target.value) || 0) / 100;
+    localStorage.setItem('soundVolume', String(soundVolume));
+  }
+});
+document.addEventListener('change', (e)=>{
+  if(e.target && e.target.id === 'soundMute'){
+    soundMuted = !!e.target.checked;
+    localStorage.setItem('soundMuted', String(soundMuted));
+  }
+});
+
+// Globale Button-Sounds: Klick + Hover (Desktop)
+let _lastHover = 0;
+document.addEventListener('pointerover', (e)=>{
+  // nur für Maus/Trackpad (hover), nicht Touch
+  if(!e.pointerType || e.pointerType !== "mouse") return;
+  const btn = e.target && e.target.closest && e.target.closest('button');
+  if(!btn) return;
+  const now = Date.now();
+  if(now - _lastHover < 80) return; // Debounce
+  _lastHover = now;
+  playSfx("hover");
+});
+
+document.addEventListener('click', (e)=>{
+  const btn = e.target && e.target.closest && e.target.closest('button');
+  if(!btn) return;
+
+  // erste User-Interaktion: AudioContext aktivieren
+  ensureAudioStarted();
+
+  // Button-spezifische Sounds
+  const id = btn.id || "";
+  if(id === "btnShowAnswer") return playSfx("reveal");
+  if(id === "btnGood") return playSfx("correct");
+  if(id === "btnBad") return playSfx("wrong");
+  if(id === "btnMid") return playSfx("warn");
+  if(id === "btnEnd") return playSfx("finish");
+
+  // Bottom-Nav Buttons
+  if(btn.closest && btn.closest('.navbar')) return playSfx("nav");
+
+  // default click
+  playSfx("click");
+});
+
+window.addEventListener('load', loadSoundSettings);
+</script>
+</body>
+</html>

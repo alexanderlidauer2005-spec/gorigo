@@ -1,0 +1,11 @@
+id;bereich;titel;frage;antwort;erklaerung
+A01-1;A;Werkstoffe;Was ist ein Werkstoff?;Ein Werkstoff ist ein Stoff, der zur Herstellung von Bauteilen, Werkzeugen oder Konstruktionen verwendet wird.;Werkstoffe werden nach ihren Eigenschaften ausgewählt.
+A02-1;A;Eisenwerkstoffe;Welche Werkstoffe zählen zu den Eisenwerkstoffen?;Stahl und Gusseisen.;Sie enthalten Eisen als Hauptbestandteil.
+A03-1;A;Eisenwerkstoffe;Worin liegt der Unterschied zwischen Stahl und Gusseisen?;Stahl enthält weniger als 2,06 % Kohlenstoff, Gusseisen mehr.;Der Kohlenstoffgehalt beeinflusst Härte und Gießbarkeit.
+A04-1;A;Nichteisenmetalle;Was sind Nichteisenmetalle?;Metalle ohne Eisen als Hauptbestandteil.;Zum Beispiel Aluminium oder Kupfer.
+A05-1;A;Nichteisenmetalle;Nenne zwei Beispiele für Nichteisenmetalle.;Aluminium und Kupfer.;NE-Metalle enthalten kein Eisen als Hauptbestandteil.
+A06-1;A;Eigenschaften;Was versteht man unter Härte eines Werkstoffs?;Widerstand gegen Eindringen eines härteren Körpers.;Wird z. B. nach Brinell oder Vickers geprüft.
+A07-1;A;Eigenschaften;Was bedeutet Zähigkeit?;Fähigkeit eines Werkstoffs, Energie aufzunehmen, bevor er bricht.;Zähe Werkstoffe brechen nicht spröde.
+A08-1;A;Eigenschaften;Was bedeutet Duktilität?;Fähigkeit eines Werkstoffs, sich plastisch zu verformen.;Wichtig für Umformprozesse.
+A09-1;A;Korrosion;Was ist Korrosion?;Zerstörung eines Werkstoffs durch chemische oder elektrochemische Reaktionen.;Rost ist eine Form der Korrosion.
+A10-1;A;Korrosion;Wie kann Korrosion verhindert werden?;Durch Beschichten, Legieren oder kathodischen Schutz.;Korrosionsschutz verlängert die Lebensdauer.
